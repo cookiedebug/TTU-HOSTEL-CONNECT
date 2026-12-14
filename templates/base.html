@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b32">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">T</span><span>{{ app_name }}<small>Student housing in Takoradi</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('index') }}">Home</a>
+      {% if current_user %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        {% if current_user.role == 'manager' %}<a href="{{ url_for('manager_rooms') }}">Rooms</a><a href="{{ url_for('manager_dashboard') }}">PHC portal</a>{% endif %}
+        {% if current_user.role in ('manager', 'admin') %}<a href="{{ url_for('analytics') }}">Analytics</a>{% endif %}
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="nav-link" type="submit">Sign out</button></form>
+      {% else %}
+        <a class="nav-cta" href="{{ url_for('student_signup') }}">Student sign up</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a class="nav-cta" href="{{ url_for('login') }}">List hostel · PHC sign in</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" aria-live="polite">
+          {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><span>© {{ app_name }} · Student accommodation made simple</span><a href="{{ url_for('index') }}">Browse places</a></footer>
+</body>
+</html>

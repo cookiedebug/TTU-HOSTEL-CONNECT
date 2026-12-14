@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Private Hostel Coordinator access{% endblock %}
+{% block content %}
+<section class="auth-layout"><div class="auth-aside"><p class="eyebrow">AUTHORIZED TTU COORDINATORS</p><h1>Hostel listings are managed by the PHC.</h1><p>For student safety and consistent hostel information, coordinator accounts are issued directly by the project administrator.</p></div><div class="form-card auth-card"><h2>Private Hostel Coordinator access</h2><p class="muted">If you have been issued coordinator credentials, use the secure sign-in page to list hostels, review student booking requests, and respond to complaints.</p><a class="button full" href="{{ url_for('login') }}">PHC sign in</a><p class="form-note">Need coordinator access? Contact the TTU project administrator.</p></div></section>
+{% endblock %}

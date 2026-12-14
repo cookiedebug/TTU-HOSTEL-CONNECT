@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ hostel.name }}{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{{ url_for('index') }}">Home</a> / {{ hostel.name }}</p>
+<section class="detail-hero">
+  <div class="detail-cover"><img src="{{ media_url(hostel.image_url or (photos[0].path if photos else None)) }}" alt="Photo of {{ hostel.name }}"></div>
+  <div class="detail-heading"><p class="eyebrow">{{ hostel.region or 'GHANA' }}{% if hostel.city %} · {{ hostel.city }}{% endif %}</p><h1>{{ hostel.name }}</h1><p class="lead">{{ hostel.description or 'Student accommodation close to campus.' }}</p><p class="muted">{{ hostel.university or hostel.address or hostel.area or '' }}</p>
+  {% if hostel.contact_phone %}<a class="button" href="tel:{{ hostel.contact_phone }}" onclick="fetch('{{ url_for('track_hostel_event', hostel_id=hostel.id, event='call') }}',{method:'POST',headers:{'X-CSRF-Token':'{{ csrf_token() }}'}})">Call hostel</a>{% endif %}
+  {% if hostel.contact_phone %}<a class="button secondary" href="{{ whatsapp_url(hostel.contact_phone) }}" onclick="fetch('{{ url_for('track_hostel_event', hostel_id=hostel.id, event='whatsapp') }}',{method:'POST',headers:{'X-CSRF-Token':'{{ csrf_token() }}'}})">WhatsApp</a>{% endif %}
+  </div>
+</section>
+{% if photos %}
+<div class="photo-strip">{% for photo in photos %}{% if photo.media_type == 'video' %}<video controls preload="metadata"><source src="{{ media_url(photo.path) }}"></video>{% else %}<img src="{{ media_url(photo.path) }}" alt="Hostel photo" loading="lazy">{% endif %}{% endfor %}</div>
+{% endif %}
+<div class="detail-columns">
+  <section class="panel"><p class="eyebrow">ROOMS & PRICES</p><h2>Choose your room</h2>
+  {% if rooms %}
+    <div class="room-list">{% for room in rooms %}<article class="room-card"><div><span class="pill">{{ room.room_type }}</span><h3>{{ room.room_label or room.room_type }}</h3><p>{{ room.description or room.room_description or 'Student room' }}</p><p class="muted">{{ room.available_rooms }} of {{ room.total_rooms }} available</p></div><div class="room-price"><strong>GH₵{{ "%.2f"|format(room.price) }}</strong><span>/ {{ room.price_period }}</span>{% if room.available_rooms > 0 %}<a class="button" href="{{ url_for('book', room_id=room.id) }}">Request a room</a>{% else %}<span class="pill">Unavailable</span>{% endif %}</div></article>{% endfor %}</div>
+  {% else %}<p class="empty-copy">Room details are not available yet. Contact the hostel for information.</p>{% endif %}
+  </section>
+  <aside class="panel"><p class="eyebrow">AT A GLANCE</p><h2>About this place</h2><dl class="details-list">
+    {% if hostel.university %}<dt>Near</dt><dd>{{ hostel.university }}</dd>{% endif %}
+    {% if hostel.address %}<dt>Address</dt><dd>{{ hostel.address }}</dd>{% endif %}
+    {% if hostel.facilities %}<dt>Facilities</dt><dd>{{ hostel.facilities }}</dd>{% endif %}
+    {% if hostel.rules %}<dt>House rules</dt><dd>{{ hostel.rules }}</dd>{% endif %}
+    {% if hostel.manager_name %}<dt>Listed by</dt><dd>{{ hostel.manager_name }}</dd>{% endif %}
+  </dl>
+  {% if hostel.contact_email %}<a class="text-link" href="mailto:{{ hostel.contact_email }}">Email the hostel</a>{% endif %}
+  <hr><form method="post" action="{{ url_for('report', hostel_id=hostel.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label class="field">Report a listing concern<textarea name="reason" rows="3" placeholder="Tell the PHC what needs checking"></textarea></label><p class="form-note">Your report and student contact details will be sent to the Private Hostel Coordinator.</p><button class="button secondary" type="submit">Send report to the PHC</button></form>
+  {% if current_user and current_user.role == 'student' %}<form method="post" action="{{ url_for('favorite', hostel_id=hostel.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="button secondary full" type="submit">Save to favorites</button></form>{% endif %}
+  </aside>
+</div>
+{% endblock %}
