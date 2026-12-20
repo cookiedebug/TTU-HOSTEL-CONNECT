@@ -11,7 +11,7 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">T</span><span>{{ app_name }}<small>Student housing in Takoradi</small></span></a>
+    <a class="brand" href="{{ url_for('index') }}"><img class="ttu-brand-badge" src="{{ url_for('static', filename='ttu-badge.jpg') }}" alt="Takoradi Technical University badge"><span>{{ app_name }}<small>Takoradi Technical University · Student housing</small></span></a>
     <nav aria-label="Main navigation">
       <a href="{{ url_for('index') }}">Home</a>
       {% if current_user %}
